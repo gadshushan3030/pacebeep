@@ -351,11 +351,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = PaceBeep/PaceBeep.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PaceBeep;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "PaceBeep reads your heart rate and distance from your Apple Watch during a run, and sends them to your coach with the run.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PaceBeep reads your heart rate, distance and calories from your Apple Watch during a run. Heart rate and distance go to your coach with the run; calories are only saved with the workout in Health.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PaceBeep saves your runs as workouts in Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -365,7 +365,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -379,11 +379,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = PaceBeep/PaceBeep.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PaceBeep;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "PaceBeep reads your heart rate and distance from your Apple Watch during a run, and sends them to your coach with the run.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PaceBeep reads your heart rate, distance and calories from your Apple Watch during a run. Heart rate and distance go to your coach with the run; calories are only saved with the workout in Health.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PaceBeep saves your runs as workouts in Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -393,7 +393,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -405,7 +405,7 @@
 			baseConfigurationReference = 7A0000000000000000000005 /* Config.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "PaceBeepWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = PaceBeep;
@@ -414,7 +414,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).Widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -428,7 +428,7 @@
 			baseConfigurationReference = 7A0000000000000000000005 /* Config.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "PaceBeepWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = PaceBeep;
@@ -437,7 +437,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).Widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -453,11 +453,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = PaceBeepWatch/PaceBeepWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "PaceBeepWatch-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = PaceBeep;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "PaceBeep reads your heart rate and distance during a run, to show them on the Watch and send them to your coach with the run.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PaceBeep reads your heart rate, distance and calories during a run. Heart rate is shown on the Watch, heart rate and distance go to your coach with the run, and calories are only saved with the workout in Health.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PaceBeep saves your runs as workouts in Health.";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(APP_BUNDLE_ID)";
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
@@ -465,7 +465,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -483,11 +483,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = PaceBeepWatch/PaceBeepWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "PaceBeepWatch-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = PaceBeep;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "PaceBeep reads your heart rate and distance during a run, to show them on the Watch and send them to your coach with the run.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PaceBeep reads your heart rate, distance and calories during a run. Heart rate is shown on the Watch, heart rate and distance go to your coach with the run, and calories are only saved with the workout in Health.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PaceBeep saves your runs as workouts in Health.";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(APP_BUNDLE_ID)";
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
@@ -495,7 +495,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;

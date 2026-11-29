@@ -73,7 +73,8 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
         launched = true
         Task {
             // Asked here once, on the phone (the Watch app shares the answer).
-            try? await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [HKQuantityType(.heartRate), HKQuantityType(.distanceWalkingRunning)])
+            // Energy only so the Watch's builder saves it with the workout; it isn't sent anywhere.
+            try? await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [HKQuantityType(.heartRate), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.activeEnergyBurned), HKQuantityType(.basalEnergyBurned)])
             try? await store.startWatchApp(toHandle: config)
         }
     }
