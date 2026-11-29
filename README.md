@@ -2,7 +2,7 @@
 
 **Your AI coach writes the workout. Your iPhone beeps it on the lock screen.**
 
-Free, ad-free, open-source iOS interval & gym timer: your personal assistant (Muse, or any MCP client) plans sessions over OAuth; the SwiftUI app runs them as a Live Activity (lock screen / Dynamic Island) with beeps and Done/Skip; you rate difficulty and the coach sees it.
+Free, ad-free, open-source iOS interval & gym timer: your personal assistant (Muse, or any MCP client) plans sessions over OAuth; the SwiftUI app runs them as a Live Activity (lock screen / Dynamic Island) with beeps and Done/Skip; with an [Apple Watch](#apple-watch), heart rate and distance come back too; you rate difficulty and the coach sees it.
 
 [![Download on the App Store](https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83)](https://apps.apple.com/app/pacebeep/id6818211974)
 
@@ -126,6 +126,7 @@ The answer is a JSON list of interval workouts (the same fields as `create_worko
 |---|---|
 | **web/** | Next.js 16 backend + dashboard on Vercel: accounts, workouts, runs, OAuth, MCP at `/mcp` |
 | **ios/** | SwiftUI app: timed intervals with background-audio beeps, Live Activity, offline outbox, RPE |
+| **ios/PaceBeepWatch/** | watchOS app: a HealthKit workout session started from the phone; heart rate and distance go back with the run |
 | **design/** | Canvas source, color and type tokens |
 | **docs/** | Architecture brief, launch notes, screenshots, [good first issues](docs/good-first-issues.md) |
 
@@ -209,6 +210,17 @@ Every build defaults to `https://pacebeep.vercel.app` (`SERVER_URL` in `ios/Conf
 Sign in once, ask your assistant to plan your week, and workouts show up under **From your coach**; pull to refresh. Workouts are cached and finished runs wait in an outbox, so a gym without signal is fine.
 
 The whole workout is rendered into one audio track (silence with beeps at exact times) and played with the background audio mode, so iOS keeps the app alive with the screen locked. After a run the app shows whether the audio played without gaps. Full (gym) workouts wait for **Done** / **Ready** / **Skip** — including on the Live Activity — so the phone can stay locked.
+
+### Apple Watch
+
+<img src="docs/screenshots/watch/1-run.png" width="211" alt="The Watch app during a run: elapsed time, heart rate, Stop">
+
+With a paired Apple Watch that has PaceBeep (it comes with the iPhone app), **Start** on the iPhone opens the Watch app on a HealthKit workout session (`HKHealthStore.startWatchApp(toHandle:)`): a run, strength training, or mixed cardio for a workout with both, indoors for a treadmill run. The Watch shows the elapsed time and your heart rate; the phone stays the beeper and keeps the intervals. **Stop** on the wrist stops the run on the phone.
+
+- The session is mirrored to the iPhone (`startMirroringToCompanionDevice`), so the two keep talking with the phone locked.
+- At the end the Watch sends its heart-rate readings with their times. The phone works out the average and maximum for the run and for each interval from its own segment times, and uploads them with the distance. The coach sees them in its run reads (`avg_hr`, `max_hr`): an "easy" run at 165 bpm was not easy.
+- HealthKit saves the workout itself, so it shows once in Fitness, with calories, and moves the Activity rings. A run under 5 minutes (a quick test) is dropped.
+- Only the averages, maximums and distance leave the device. Individual readings, calories and routes stay in Health. The app reads heart rate, distance and active/resting energy, and writes workouts.
 
 ## Deploy your own (Vercel + Neon)
 
