@@ -1,3 +1,4 @@
+import { MCP_RESOURCE } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { ConsentButtons } from "./ConsentButtons";
@@ -29,6 +30,9 @@ export default async function ConsentPage({ searchParams }: PageProps<"/oauth/co
               <li>Create and update workout plans</li>
               <li>Record runs and feedback</li>
             </ul>
+            <p className="muted text-sm">
+              MCP server: <span className="break-all">{MCP_RESOURCE}</span>
+            </p>
             <p className="muted text-sm">
               Returns to: <span className="break-all">{client.redirectUris?.join(", ")}</span>
             </p>
