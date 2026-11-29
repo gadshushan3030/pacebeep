@@ -57,7 +57,8 @@ final class WatchSession: NSObject, HKWorkoutSessionDelegate, HKLiveWorkoutBuild
     func start(_ configuration: HKWorkoutConfiguration) {
         guard session == nil else { return }
         Task { @MainActor in
-            try? await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [Self.heartRateType, Self.distanceType])
+            // Energy: without read access the builder leaves it off the saved workout (0 CAL in Fitness).
+            try? await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [Self.heartRateType, Self.distanceType, HKQuantityType(.activeEnergyBurned), HKQuantityType(.basalEnergyBurned)])
             do {
                 let session = try HKWorkoutSession(healthStore: store, configuration: configuration)
                 let builder = session.associatedWorkoutBuilder()
