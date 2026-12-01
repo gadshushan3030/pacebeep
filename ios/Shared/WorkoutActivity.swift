@@ -1,3 +1,4 @@
+#if os(iOS)
 import ActivityKit
 import AppIntents
 import Foundation
@@ -47,3 +48,4 @@ struct NextIntent: LiveActivityIntent {
         return .result()
     }
 }
+#endif
