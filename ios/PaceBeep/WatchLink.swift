@@ -2,9 +2,9 @@ import HealthKit
 import WatchConnectivity
 
 /// The PaceBeep Watch app, seen from the phone: started with a run, ended with it, and its heart
-/// rate and distance brought back. The phone stays the beeper and the source of truth for segments,
-/// so the Watch sends its heart-rate readings with their times and the phone cuts them into
-/// intervals by its own segment times (no segment messages during the run).
+/// rate and distance brought back. The phone stays the beeper and the source of truth for segments:
+/// it shows each segment on the Watch (`show`, the Live Activity's state), and the Watch sends its
+/// heart-rate readings with their times, which the phone cuts into intervals by its own segment times.
 ///
 /// The Watch mirrors its workout session here; both sides talk over it (see WatchSession.swift for
 /// the messages). WCSession only answers "is a Watch with the app there?".
@@ -29,12 +29,18 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
 
     /// Stop was tapped on the Watch.
     var onStop: () -> Void = {}
+    /// Done, Skip or Ready was tapped on the Watch, for that segment.
+    var onNext: (Int) -> Void = { _ in }
+    /// Pause (true) or Resume (false) was tapped on the Watch.
+    var onPause: (Bool) -> Void = { _ in }
 
     private let store = HKHealthStore()
     /// The Watch app was asked to start a session with this run.
     private var launched = false
     /// The Watch's session, mirrored here once it started.
     private var mirror: HKWorkoutSession?
+    /// The segment on screen, sent again when the mirror shows up (the run starts before it does).
+    private var phase: WatchPhase?
     private var stats: Stats?
     private var waiting: ((Stats?) -> Void)?
 
@@ -51,7 +57,7 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
                 session.delegate = self
                 self.mirror = session
                 // The run already ended (or was never this one's): close the Watch's session now.
-                if !self.launched { self.send(["end": false], to: session) }
+                if !self.launched { self.send(["end": false], to: session) } else if let p = self.phase { self.show(p) }
             }
         }
     }
@@ -63,6 +69,7 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
         launched = false
         stats = nil
         waiting = nil
+        phase = nil
         let s = WCSession.default
         guard HKHealthStore.isHealthDataAvailable(), s.activationState == .activated, s.isPaired, s.isWatchAppInstalled else { return }
         let config = HKWorkoutConfiguration()
@@ -84,6 +91,7 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
     func end(keep: Bool, done: @escaping (Stats?) -> Void = { _ in }) {
         guard launched else { return done(nil) }
         launched = false
+        phase = nil
         // No mirror yet: the Watch's session (if it starts at all) is closed when it shows up.
         guard let mirror else { return done(nil) }
         send(["end": keep], to: mirror)
@@ -91,6 +99,15 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
         if let stats { return done(stats) }
         waiting = done
         DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in self?.deliver(nil) }
+    }
+
+    /// The segment the run is in, as the Live Activity shows it. A lost one is only a stale screen
+    /// until the next (the phone sends one every 10 s), so a failed send leaves the session alone.
+    func show(_ p: WatchPhase) {
+        guard launched else { return }
+        phase = p
+        guard let mirror, let data = try? JSONEncoder().encode(WatchPhase.Message(phase: p)) else { return }
+        Task { try? await mirror.sendToRemoteWorkoutSession(data: data) }
     }
 
     private func deliver(_ stats: Stats?) {
@@ -115,6 +132,8 @@ final class WatchLink: NSObject, HKWorkoutSessionDelegate, WCSessionDelegate {
         DispatchQueue.main.async { [self] in
             for message in messages {
                 if message["stop"] as? Bool == true { onStop() }
+                if let i = message["next"] as? Int { onNext(i) }
+                if let paused = message["pause"] as? Bool { onPause(paused) }
                 if let m = message["stats"] as? [String: Any] {
                     let times = m["t"] as? [Double] ?? [], bpm = m["bpm"] as? [Double] ?? []
                     let s = Stats(avg: m["avg"] as? Double, max: m["max"] as? Double, distance: m["distance"] as? Double,

@@ -98,6 +98,8 @@ final class Runner {
         WatchLink.shared.onStop = { [weak self] in
             if self?.state == .running || self?.state == .paused { self?.stop() }
         }
+        WatchLink.shared.onNext = { [weak self] i in self?.advance(from: i) }
+        WatchLink.shared.onPause = { [weak self] paused in paused ? self?.pause() : self?.resume() }
         // A phone call or Siri pauses the player; resume when iOS says so.
         NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
             guard let self, let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt else { return }
@@ -460,21 +462,29 @@ final class Runner {
         return counted
     }
 
-    /// Sent at each new segment and on pause/resume; iOS ticks the clock in between.
+    /// Sent at each new segment and on pause/resume; iOS ticks the clock in between. The Watch gets
+    /// the same state.
     private func updateActivity() {
         guard let workout, let s = current else { return }
         let now = Date()
         let button: String? = s.waits ? (s.kind == .set ? "Done" : "Ready") : canSkip ? "Skip" : nil
-        let content = ActivityContent(state: WorkoutActivity.ContentState(
+        let state = WorkoutActivity.ContentState(
             title: s.exercise ?? s.title,
             detail: workout.detail(at: index),
             kind: s.kind.rawValue,
             index: index,
             start: s.waits ? waitStart : now - (s.seconds - remaining),
             end: s.waits ? nil : now + remaining,
-            pausedAt: state == .paused ? now : nil,
-            button: state == .running ? button : nil
-        ), staleDate: nil)
+            pausedAt: self.state == .paused ? now : nil,
+            button: self.state == .running ? button : nil
+        )
+        let runs = workout.segments.indices.filter { workout.segments[$0].kind == .work }
+        let rep = (s.kind == .work || s.kind == .rest) && runs.count > 1 ? "\(runs.filter { $0 <= index }.count)/\(runs.count)" : nil
+        let name = s.kind == .set ? (s.exercise ?? s.title) : s.title.replacingOccurrences(of: #" \d+ of \d+$"#, with: "", options: .regularExpression)
+        let next = (workout.next(after: index)?.next ?? "finish").replacingOccurrences(of: " of ", with: "/")
+        WatchLink.shared.show(WatchPhase(title: state.title, name: name, rep: rep, next: next, detail: state.detail, kind: state.kind, index: state.index,
+                                         start: state.start, end: state.end, pausedAt: state.pausedAt, button: state.button, parts: workout.parts))
+        let content = ActivityContent(state: state, staleDate: nil)
         activitySentAt = now
         if let activity {
             Task { await activity.update(content) }

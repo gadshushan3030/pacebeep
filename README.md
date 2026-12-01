@@ -213,11 +213,11 @@ The whole workout is rendered into one audio track (silence with beeps at exact 
 
 ### Apple Watch
 
-<img src="docs/screenshots/watch/1-run.png" width="211" alt="The Watch app during a run: elapsed time, heart rate, Stop">
+<img src="docs/screenshots/watch/1-run.png" width="180" alt="The Watch during a run: an orange RUN 4/6 banner, the time left, heart rate and what comes next"> <img src="docs/screenshots/watch/2-rest.png" width="180" alt="The Watch during a rest: a blue REST 4/6 banner, the time left, heart rate and the next run">
 
-With a paired Apple Watch that has PaceBeep (it comes with the iPhone app), **Start** on the iPhone opens the Watch app on a HealthKit workout session (`HKHealthStore.startWatchApp(toHandle:)`): a run, strength training, or mixed cardio for a workout with both, indoors for a treadmill run. The Watch shows the elapsed time and your heart rate; the phone stays the beeper and keeps the intervals. **Stop** on the wrist stops the run on the phone.
+With a paired Apple Watch that has PaceBeep (it comes with the iPhone app), **Start** on the iPhone opens the Watch app on a HealthKit workout session (`HKHealthStore.startWatchApp(toHandle:)`): a run, strength training, or mixed cardio for a workout with both, indoors for a treadmill run. The phone stays the beeper and keeps the intervals, and the Watch shows the one you're in: a phase banner (orange to run, blue to rest), the time left as the biggest thing on the screen, your heart rate and what comes next, with a tap on the wrist as each part begins and one click 3 seconds before a timed part ends. **Done** and **Ready** are on the screen. A swipe to the right has **Pause**, **Skip** and **End workout** (which stops the run on the phone); a swipe to the left, the target pace, distance, workout time and the next parts.
 
-- The session is mirrored to the iPhone (`startMirroringToCompanionDevice`), so the two keep talking with the phone locked.
+- The session is mirrored to the iPhone (`startMirroringToCompanionDevice`), so the two keep talking with the phone locked. The phone sends the Live Activity's state over it (`WatchPhase`) at each part, on pause and resume, and every 10 s; the Watch ticks the clock from its dates.
 - At the end the Watch sends its heart-rate readings with their times. The phone works out the average and maximum for the run and for each interval from its own segment times, and uploads them with the distance. The coach sees them in its run reads (`avg_hr`, `max_hr`): an "easy" run at 165 bpm was not easy.
 - HealthKit saves the workout itself, so it shows once in Fitness, with calories, and moves the Activity rings. A run under 5 minutes (a quick test) is dropped.
 - Only the averages, maximums and distance leave the device. Individual readings, calories and routes stay in Health. The app reads heart rate, distance and active/resting energy, and writes workouts.
