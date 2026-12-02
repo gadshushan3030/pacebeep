@@ -63,6 +63,8 @@ struct DoneView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private static let rpeWord = ["", "very easy", "very easy", "easy", "easy", "moderate", "moderate", "hard", "hard", "very hard", "all out"]
+
     private var rpe: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
@@ -82,6 +84,7 @@ struct DoneView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(runner.rating != nil && !picked)
+                    .accessibilityLabel("RPE \(n), \(Self.rpeWord[n])")
                     .accessibilityAddTraits(picked ? .isSelected : [])
                 }
             }
