@@ -247,7 +247,7 @@ private struct WorkoutRow: View {
                 Image(systemName: workout.done ? "checkmark.circle.fill" : "chevron.right")
                     .font(.system(size: workout.done ? 22 : 15, weight: .semibold))
                     .foregroundStyle(workout.done ? Theme.sent : Theme.muted)
-                    .accessibilityLabel(workout.done ? "Done" : "")
+                    .accessibilityLabel(workout.done ? "Done" : "Ready to start")
             }
         }
         .padding(.leading, 12)
