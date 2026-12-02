@@ -140,7 +140,27 @@ export default async function Dashboard() {
                 </form>
               </li>
             ))}
-            {!connections.length && !links.length && <li className="muted p-5 text-center">Nothing connected yet.</li>}
+            {!connections.length && !links.length && (
+              <li className="flex flex-col gap-2 p-5 text-sm leading-relaxed">
+                <p className="font-semibold text-[var(--text)]">No assistant connected yet.</p>
+                <p className="muted">
+                  Connect an AI coach via MCP using{" "}
+                  <code className="rounded bg-black/[0.06] px-1.5 py-0.5 font-mono text-xs text-[var(--text)] dark:bg-white/10">
+                    https://pacebeep.vercel.app/mcp
+                  </code>{" "}
+                  (
+                  <a
+                    href="https://github.com/gadshushan3030/pacebeep#connect-your-ai-coach"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2 hover:text-[var(--text)]"
+                  >
+                    setup guide
+                  </a>
+                  ), or create a coach link below for assistants that don&apos;t support MCP connectors.
+                </p>
+              </li>
+            )}
           </ul>
           <p className="muted text-sm leading-relaxed">Disconnect cuts that app or link off at once. Your other connections keep working.</p>
           <NewCoachLink />
