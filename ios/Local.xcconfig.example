@@ -2,3 +2,7 @@
 // (Xcode → Settings → Accounts) and a bundle id no one else has registered.
 DEVELOPMENT_TEAM = ABCDE12345
 APP_BUNDLE_ID = com.yourname.PaceBeep
+
+// Uncomment to point the simulator or a local build at a local web backend (`npm run dev`,
+// port 3200) instead of production. "//" starts a comment in xcconfig, so keep the "$()".
+// SERVER_URL = http:/$()/localhost:3200
