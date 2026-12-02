@@ -20,8 +20,10 @@ const minutes = (v: FormDataEntryValue | null) => Math.round(Number(v || 0) * 60
 export async function addWorkout(_prev: string | null, form: FormData) {
   const user = await requireUser();
   const pace = String(form.get("target_pace") ?? "").trim(); // "m:ss" per km
+  const notes = String(form.get("notes") ?? "").trim() || undefined;
   const parsed = workoutInput.safeParse({
     name: String(form.get("name") ?? ""),
+    notes,
     warmup_sec: minutes(form.get("warmup_min")),
     repeats: Number(form.get("repeats")),
     work_sec: Number(form.get("work_sec")),
