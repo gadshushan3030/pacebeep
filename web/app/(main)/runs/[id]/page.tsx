@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { appTimezone } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { fmtDuration, fmtSet, formatDate, getRun, type Run } from "@/lib/workouts";
 
-const TZ = "Asia/Jerusalem";
 const COLOR = { warmup: "var(--neutral)", work: "var(--signal)", rest: "var(--rest)", cooldown: "var(--neutral)", set: "var(--signal)" } as const;
 const RPE_WORD = ["", "very easy", "very easy", "easy", "easy", "moderate", "moderate", "hard", "hard", "very hard", "all out"];
 
@@ -18,7 +18,8 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const run = await getRun(user.id, id).catch(() => notFound());
-  const time = (d: Date) => new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
+  const tz = appTimezone();
+  const time = (d: Date) => new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
   const seconds = Math.round((new Date(run.ended_at).getTime() - new Date(run.started_at).getTime()) / 1000);
   const longest = Math.max(1, ...run.intervals.map((iv) => Math.max(iv.planned_sec ?? 0, iv.actual_sec)));
   const work = run.intervals.filter((iv) => iv.kind === "work");
@@ -41,7 +42,7 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
         </Link>
         <h1 dir="auto" className="display text-[56px] [font-stretch:68%]">{run.workout_name ?? "Free run"}</h1>
         <p className="muted">
-          {formatDate(run.started_at, { weekday: "short", day: "numeric", month: "short", timeZone: TZ })} ·{" "}
+          {formatDate(run.started_at, { weekday: "short", day: "numeric", month: "short", timeZone: tz })} ·{" "}
           {time(run.started_at)} to {time(run.ended_at)} · {run.source === "device" ? "recorded by your phone" : "you told your coach"}
         </p>
       </div>

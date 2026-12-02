@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { removeCoachLink, revokeConnection } from "@/app/actions";
 import { listCoachLinks } from "@/lib/coach-link";
-import { sql, today } from "@/lib/db";
+import { appTimezone, sql, today } from "@/lib/db";
 import { NewCoachLink } from "./NewCoachLink";
 import { requireUser } from "@/lib/session";
 import { fmtDuration, fmtHours, formatDate, listRuns, summary, totalSec, weekWorkouts } from "@/lib/workouts";
 
-const TZ = "Asia/Jerusalem";
 const day = (ymd: string, opts: Intl.DateTimeFormatOptions) => formatDate(`${ymd}T12:00:00Z`, { ...opts, timeZone: "UTC" });
-const fmtDate = (d: Date | string) => formatDate(d, { day: "numeric", month: "short", timeZone: TZ });
+const fmtDate = (d: Date | string, timeZone: string) => formatDate(d, { day: "numeric", month: "short", timeZone });
 
 // Monday to Sunday around a YYYY-MM-DD.
 function weekOf(ymd: string) {
@@ -19,6 +18,7 @@ function weekOf(ymd: string) {
 
 export default async function Dashboard() {
   const user = await requireUser();
+  const tz = appTimezone();
   const now = today();
   const days = weekOf(now);
   const [s, runs, week, links, connections] = await Promise.all([
@@ -95,7 +95,7 @@ export default async function Dashboard() {
             {runs.map((r) => (
               <li key={r.id} className="border-b border-[var(--border)] last:border-b-0">
                 <Link href={`/runs/${r.id}`} className="flex min-h-[72px] items-center gap-4 px-[18px] py-3 hover:bg-black/[0.03] dark:hover:bg-white/5">
-                  <DateStack date={r.started_at} />
+                  <DateStack date={r.started_at} timeZone={tz} />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span dir="auto" className="text-[17px] font-bold">{r.workout_name ?? "Free run"}</span>
                     <span className="muted text-[13px]">
@@ -119,7 +119,7 @@ export default async function Dashboard() {
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-[17px] font-bold">{c.name || c.client_id}</span>
                   <span className="muted text-[13px]">
-                    {c.name === "PaceBeep iPhone" ? "Plays workouts, sends runs and RPE" : "Reads your training, plans workouts"} · allowed {fmtDate(c.granted_at)}
+                    {c.name === "PaceBeep iPhone" ? "Plays workouts, sends runs and RPE" : "Reads your training, plans workouts"} · allowed {fmtDate(c.granted_at, tz)}
                   </span>
                 </span>
                 <form action={revokeConnection.bind(null, c.client_id)}>
@@ -132,7 +132,7 @@ export default async function Dashboard() {
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-[17px] font-bold">Coach link</span>
                   <span className="muted text-[13px]">
-                    Reads your training, plans workouts · made {fmtDate(l.created_at)} · {l.last_used_at ? `last used ${fmtDate(l.last_used_at)}` : "not used yet"} · ends {fmtDate(l.ends_at)} unless used
+                    Reads your training, plans workouts · made {fmtDate(l.created_at, tz)} · {l.last_used_at ? `last used ${fmtDate(l.last_used_at, tz)}` : "not used yet"} · ends {fmtDate(l.ends_at, tz)} unless used
                   </span>
                 </span>
                 <form action={removeCoachLink.bind(null, l.id)}>
@@ -159,12 +159,12 @@ function Tile({ value, label }: { value: string | number; label: string }) {
   );
 }
 
-function DateStack({ date }: { date: Date }) {
+function DateStack({ date, timeZone }: { date: Date; timeZone: string }) {
   const d = new Date(date);
   return (
     <span className="flex w-11 flex-col items-center">
-      <span className="eyebrow !text-[11px]">{d.toLocaleDateString("en-GB", { weekday: "short", timeZone: TZ })}</span>
-      <span className="display text-2xl [font-stretch:75%]">{d.toLocaleDateString("en-GB", { day: "numeric", timeZone: TZ })}</span>
+      <span className="eyebrow !text-[11px]">{d.toLocaleDateString("en-GB", { weekday: "short", timeZone })}</span>
+      <span className="display text-2xl [font-stretch:75%]">{d.toLocaleDateString("en-GB", { day: "numeric", timeZone })}</span>
     </span>
   );
 }

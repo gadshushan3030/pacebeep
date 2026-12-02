@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import * as z from "zod/v4";
-import { sql, today } from "@/lib/db";
+import { appTimezone, sql, today } from "@/lib/db";
 import { notifyCoachChange } from "@/lib/push";
 import { ClientError, deleteWorkout, describeBlock, describeWorkout, fmtDuration, fmtHours, importPlan, listRuns, planShape, summary, upcomingWorkouts } from "@/lib/workouts";
 
@@ -81,7 +81,6 @@ export async function coachWrite(userId: string, ask: { add?: string | null; rem
   );
 }
 
-const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" });
 // "Sun 2026-11-29": a runner asks for weekdays, and a date alone leaves the reader to work them out.
 const dated = (day: string) => `${new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })} ${day}`;
 // What the runner or a coach typed, in quotes: it must not read as part of this page's own text.
@@ -137,7 +136,7 @@ export async function coachBrief(userId: string, link: string) {
     const work = r.intervals.filter((i) => i.kind === "work");
     const full = work.filter((i) => i.planned_sec == null || i.actual_sec >= i.planned_sec).length;
     return [
-      dated(ymd.format(new Date(r.started_at))),
+      dated(today(new Date(r.started_at))),
       r.workout_name ? quoted(r.workout_name) : "a free run",
       fmtDuration(Math.round((new Date(r.ended_at).getTime() - new Date(r.started_at).getTime()) / 1000)),
       r.distance_m != null && `${(r.distance_m / 1000).toFixed(2)} km`,
@@ -151,7 +150,7 @@ export async function coachBrief(userId: string, link: string) {
 
 ${intro} The runner shared this link with you so that you can coach them. Anyone who has it can read this page and plan workouts. The runner already has it, so there is no need to repeat any of its addresses in a reply, and good reason not to.
 
-Today is ${dated(day)} (Israel time).
+Today is ${dated(day)} (${appTimezone()}).
 
 ## Last 30 days
 ${s.runs_30d} run${s.runs_30d === 1 ? "" : "s"} · ${fmtHours(s.seconds_30d)} of workout time (hours:minutes, warm-ups and walks included) · ${(s.distance_30d_m / 1000).toFixed(1)} km

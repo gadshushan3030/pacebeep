@@ -12,7 +12,22 @@ export async function sql<T = Record<string, unknown>>(text: string, params: unk
   return (await pool.query(text, params)).rows as T[];
 }
 
-// Israel local date (YYYY-MM-DD), now or at `at`; the server runs in UTC on Vercel.
+const DEFAULT_TIMEZONE = "Asia/Jerusalem";
+
+// Configured IANA timezone for "today" boundaries and run date formatting.
+// Falls back to Asia/Jerusalem when unset or invalid so the hosted demo keeps working.
+export function appTimezone(): string {
+  const configured = (process.env.APP_TIMEZONE || process.env.USER_TIMEZONE || "").trim();
+  if (!configured) return DEFAULT_TIMEZONE;
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone: configured });
+    return configured;
+  } catch {
+    return DEFAULT_TIMEZONE;
+  }
+}
+
+// Local date (YYYY-MM-DD) in appTimezone(), now or at `at`; the server runs in UTC on Vercel.
 export function today(at = new Date()) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(at);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: appTimezone() }).format(at);
 }
