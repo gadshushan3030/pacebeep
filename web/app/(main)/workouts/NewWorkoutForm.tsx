@@ -22,6 +22,9 @@ export function NewWorkoutForm() {
       <Field label="Cooldown (min)"><input name="cooldown_min" type="number" min={0} max={120} defaultValue={5} className="input" /></Field>
       <Field label="Date"><input name="scheduled_for" type="date" className="input" /></Field>
       <Field label="Time"><input name="scheduled_time" type="time" className="input" /></Field>
+      <Field label="Notes (optional)" className="col-span-2 sm:col-span-4">
+        <textarea name="notes" maxLength={1000} rows={2} placeholder="Coach notes or pacing reminders" className="input" />
+      </Field>
       {error && <p role="alert" className="col-span-2 text-sm text-[var(--bad)] sm:col-span-4">{error}</p>}
       <button className="btn col-span-2 sm:col-span-4" disabled={pending}>Add workout</button>
     </form>
