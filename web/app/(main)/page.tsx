@@ -150,7 +150,7 @@ export default async function Dashboard() {
                   </code>{" "}
                   (
                   <a
-                    href="https://github.com/gadshushan3030/pacebeep#connect-your-ai-coach"
+                    href="https://github.com/gadshushan3030/pacebeep#connect-your-ai-coach-via-mcp"
                     target="_blank"
                     rel="noreferrer"
                     className="underline underline-offset-2 hover:text-[var(--text)]"
