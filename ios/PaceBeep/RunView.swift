@@ -76,8 +76,10 @@ struct RunView: View {
             .background(phase.background.ignoresSafeArea())
             .animation(.easeInOut(duration: 0.3), value: kind)
             .preferredColorScheme(kind == "work" || kind == "set" ? .light : .dark)
-            .onChange(of: index) { _, _ in
-                if let segment = runner.current {
+            .onChange(of: index) { oldIndex, newIndex in
+                // Runner speaks forward segment transitions via AVSpeechSynthesizer; only post a
+                // VoiceOver announcement for silent backward transitions (e.g. "Back to set").
+                if newIndex < oldIndex, let segment = runner.current {
                     AccessibilityNotification.Announcement(segment.spoken).post()
                 }
             }
