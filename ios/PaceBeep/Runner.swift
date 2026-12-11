@@ -5,7 +5,9 @@ import Observation
 /// Plays a workout. Timed parts play as rendered tracks (beeps at exact times, the player's
 /// position is the clock); a part that waits for a tap (a set done by reps, getting ready to run)
 /// ends a track, and the tap renders and plays the next stretch. A silent loop plays under it all,
-/// so the app stays alive with the screen locked also while nothing is counting.
+/// so the app stays alive with the screen locked also while nothing is counting. When iOS takes
+/// the audio away (a call, the camera) the workout goes on by the wall clock, and the track joins
+/// back in where the clock is.
 @Observable
 final class Runner {
     enum State { case idle, preparing, running, paused, done }
@@ -26,7 +28,8 @@ final class Runner {
         let reached: Int
         /// Sent to the coach (runs under 5 minutes, like the quick test, are not).
         let recorded: Bool
-        /// Seconds nothing counted while it should have (iOS froze the app): beeps came late.
+        /// Seconds the audio was off while it should have played (a call, iOS froze the app):
+        /// beeps were missed or came late.
         let audioGap: Int
     }
 
@@ -84,7 +87,10 @@ final class Runner {
     @ObservationIgnored private var pausedAt: Date?
     @ObservationIgnored private var pausedTotal = 0.0
     @ObservationIgnored private var pauses = 0
-    @ObservationIgnored private var interrupted = false
+    /// The last tick, when the audio was last started again, and the seconds counted without it.
+    @ObservationIgnored private var ticked = Date()
+    @ObservationIgnored private var retried = Date.distantPast
+    @ObservationIgnored private var silent = 0.0
     @ObservationIgnored private var recorded: Upload?
     /// The recorded run waits (up to 10 s) for the Watch's heart rate before it is sent.
     @ObservationIgnored private var waitingForWatch = false
@@ -100,18 +106,6 @@ final class Runner {
         }
         WatchLink.shared.onNext = { [weak self] i in self?.advance(from: i) }
         WatchLink.shared.onPause = { [weak self] paused in paused ? self?.pause() : self?.resume() }
-        // A phone call or Siri pauses the player; resume when iOS says so.
-        NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
-            guard let self, let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt else { return }
-            if AVAudioSession.InterruptionType(rawValue: raw) == .began, state == .running {
-                interrupted = true
-                pause()
-            } else if AVAudioSession.InterruptionType(rawValue: raw) == .ended, interrupted {
-                interrupted = false
-                let options = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
-                if AVAudioSession.InterruptionOptions(rawValue: options).contains(.shouldResume) { resume() }
-            }
-        }
     }
 
     var current: Segment? { workout.flatMap { index < $0.segments.count ? $0.segments[index] : nil } }
@@ -149,6 +143,7 @@ final class Runner {
         pauses = 0
         pausedTotal = 0
         latency = 0
+        silent = 0
         // Not for runs shorter than recorded ones (the quick test): those would only clutter Fitness.
         if w.total >= 300 { WatchLink.shared.start(w) }
         play(from: 0)
@@ -248,7 +243,9 @@ final class Runner {
         if state == .running { latency += Date().timeIntervalSince(loadingSince) }
         do {
             let p = try AVAudioPlayer(contentsOf: url)
-            guard p.play() else { throw CocoaError(.featureUnsupported) }
+            // In the middle of a workout a track iOS won't play now (a call) still counts: tick
+            // keeps its clock and plays it when it may.
+            guard p.play() || state == .running else { throw CocoaError(.featureUnsupported) }
             player = p
         } catch {
             return fail(error)
@@ -275,14 +272,34 @@ final class Runner {
 
     private func tick() {
         guard state == .running, let workout else { return }
-        elapsed = Date().timeIntervalSince(startedAt) - pausedTotal
+        let now = Date()
+        let dt = now.timeIntervalSince(ticked)
+        ticked = now
+        elapsed = now.timeIntervalSince(startedAt) - pausedTotal
         if let player {
             if player.isPlaying {
                 trackClock = player.currentTime
+            } else if trackClock < player.duration - 1 {
+                // Not playing, and not at its end: iOS took the audio (a call, the camera,
+                // headphones gone; not always with a notification). The workout goes on by the
+                // wall clock. This used to end it as "complete" in the middle of a run.
+                trackClock += dt
+                silent += dt
             } else {
                 // The track ended (it resets currentTime to 0, so keep the last position).
                 self.player = nil
                 if track.upperBound == workout.segments.count { return finish() }
+            }
+        }
+        // What iOS stopped starts again as soon as it may (tried once a second): the track from
+        // where the clock is now, so the beeps are on time again.
+        if now.timeIntervalSince(retried) >= 1, hold?.isPlaying == false || player?.isPlaying == false {
+            retried = now
+            try? AVAudioSession.sharedInstance().setActive(true)
+            hold?.play()
+            if let player, !player.isPlaying, trackClock < player.duration - 1 {
+                player.currentTime = trackClock
+                player.play()
             }
         }
         if !loading, index < workout.segments.count, !workout.segments[index].waits {
@@ -311,8 +328,9 @@ final class Runner {
             updateActivity()
         }
         // Voice runs on this timer, beeps are in the track.
+        // A cue the clock jumped far past (the app slept without its audio) is not said late.
         while nextCue < cues.count, cues[nextCue].time + cues[nextCue].beep.tone.seconds <= trackClock {
-            if let text = cues[nextCue].text {
+            if let text = cues[nextCue].text, trackClock - cues[nextCue].time < 3 {
                 let u = AVSpeechUtterance(string: text)
                 u.voice = AVSpeechSynthesisVoice(language: "en-US")
                 synth.speak(u)
@@ -335,22 +353,27 @@ final class Runner {
     /// Only a timed part pauses; a part that waits is already waiting.
     func pause() {
         guard state == .running else { return }
-        player?.pause()
+        // A player iOS stopped is not where the clock is: only one that plays gives its position.
+        if let player, player.isPlaying {
+            player.pause()
+            trackClock = player.currentTime
+        }
         pausedAt = Date()
         pauses += 1
         state = .paused
-        trackClock = player?.currentTime ?? trackClock
         updateActivity()
     }
 
     func resume() {
+        guard state == .paused else { return }
         if let pausedAt { pausedTotal += Date().timeIntervalSince(pausedAt) }
         pausedAt = nil
+        ticked = Date()
         try? AVAudioSession.sharedInstance().setActive(true)
         hold?.play()
+        player?.currentTime = trackClock
         player?.play()
         state = .running
-        trackClock = player?.currentTime ?? trackClock
         updateActivity()
     }
 
@@ -359,7 +382,7 @@ final class Runner {
         timer?.invalidate()
         if let pausedAt { pausedTotal += Date().timeIntervalSince(pausedAt) }
         pausedAt = nil
-        trackClock = player?.currentTime ?? trackClock
+        if let player, player.isPlaying { trackClock = player.currentTime }
         elapsed = Date().timeIntervalSince(startedAt) - pausedTotal
         stopTrack()
         hold?.stop()
@@ -409,7 +432,7 @@ final class Runner {
             repsDone: done.filter { segments[$0].kind == .work }.count, reps: segments.filter { $0.kind == .work }.count,
             setsDone: done.filter { segments[$0].kind == .set }.count, sets: segments.filter { $0.kind == .set }.count,
             pauses: pauses, finished: finished, reached: min(index + (finished ? 0 : 1), segments.count),
-            recorded: recorded != nil, audioGap: max(0, Int(elapsed - counted))
+            recorded: recorded != nil, audioGap: max(0, Int(elapsed - counted)) + Int(silent)
         )
         state = .done
     }

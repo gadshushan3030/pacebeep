@@ -146,7 +146,7 @@ struct RunView: View {
             .accessibilityLabel("Stop")
             if let s, s.waits {
                 Button {
-                    if runner.state == .paused { runner.resume() } // a call paused it
+                    if runner.state == .paused { runner.resume() } // paused from the Watch
                     runner.advance(from: runner.index)
                 } label: {
                     Label(s.kind == .set ? "Done" : "Ready", systemImage: s.kind == .set ? "checkmark" : "play.fill")
