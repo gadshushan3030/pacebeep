@@ -15,7 +15,7 @@ struct DoneView: View {
                     }
                     summaryCard(s)
                     if s.audioGap > 1 {
-                        Label("The audio stopped for \(s.audioGap) s, so some beeps came late.", systemImage: "exclamationmark.triangle")
+                        Label("The audio was off for \(s.audioGap) s, so some beeps were missed or late.", systemImage: "exclamationmark.triangle")
                             .font(.system(size: 15)).foregroundStyle(Color(hex: 0x9A3412))
                     }
                     if s.recorded { rpe }
